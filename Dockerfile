@@ -50,10 +50,10 @@ RUN set -eux; \
 	mkdir -p public/css/builds public/js/builds; \
 	chown -R www-data:www-data bootstrap/cache public/css/builds public/js/builds; \
 	a2enmod rewrite remoteip headers >/dev/null; \
-	sed -i 's#^\(\s*CustomLog .*access.log combined\)$#\1 env=!healthcheck#' /etc/apache2/sites-available/000-default.conf; \
+	sed -i 's#^\(\s*CustomLog .*access.log combined\)$#\1 env=!quiet#' /etc/apache2/sites-available/000-default.conf; \
 	sed -i 's#DocumentRoot /var/www/html$#DocumentRoot /var/www/html/public#' /etc/apache2/sites-available/000-default.conf; \
 	grep -q 'DocumentRoot /var/www/html/public$' /etc/apache2/sites-available/000-default.conf; \
-	grep -q 'env=!healthcheck' /etc/apache2/sites-available/000-default.conf; \
+	grep -q 'env=!quiet' /etc/apache2/sites-available/000-default.conf; \
 	mkdir -p /usr/local/share/railway; \
 	echo ok >/usr/local/share/railway/healthz
 
