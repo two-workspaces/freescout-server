@@ -220,6 +220,18 @@ sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:$PORT>/" /etc/apache2/sites-ava
 # The password is in the database now; nothing that runs from here on needs it.
 unset ADMIN_PASSWORD
 
+# FREESCOUT_MEMORY_LOG=SECONDS: the container's memory in the deploy logs every so often
+# (anonymous memory, the peak, and how often the limit throttled or killed), for sizing.
+if [[ ${FREESCOUT_MEMORY_LOG:-} =~ ^[1-9][0-9]*$ ]]; then
+	(while sleep "$FREESCOUT_MEMORY_LOG"; do
+		echo "memory: anon=$(($(awk '$1 == "anon" { print $2 }' /sys/fs/cgroup/memory.stat) >> 20))MB" \
+			"peak=$(($(cat /sys/fs/cgroup/memory.peak 2>/dev/null || echo 0) >> 20))MB" \
+			"high=$(cat /sys/fs/cgroup/memory.high) max=$(cat /sys/fs/cgroup/memory.max)" \
+			"$(grep -E '^(high|max|oom_kill) ' /sys/fs/cgroup/memory.events | tr ' \n' '= ')" \
+			"apache=$(pgrep -c apache2) php_cli=$(pgrep -c -x php)"
+	done) &
+fi
+
 stop_placeholder
 railway-scheduler &
 log "FreeScout $FREESCOUT_VERSION is up at $APP_URL with up to $workers Apache workers"
