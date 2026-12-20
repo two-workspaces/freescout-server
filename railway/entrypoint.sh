@@ -45,7 +45,7 @@ case "${PORT:-}" in
 esac
 
 mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || echo max)
-floor=${FREESCOUT_MEMORY_FLOOR:-400000000}
+floor=${FREESCOUT_MEMORY_FLOOR:-250000000}
 if [ "$mem" != max ] && [ "$mem" -lt "$floor" ]; then
 	notice "FreeScout needs more memory" "This service may use $((mem / 1000000)) MB, and FreeScout needs at least $((floor / 1000000)) MB: fetching a large email or several agents working at once would run it out of memory. Raise the service's memory limit to 0.5 GB or more (Settings, Resource limits) and redeploy. (<code>FREESCOUT_MEMORY_FLOOR</code> changes this check.)"
 fi
