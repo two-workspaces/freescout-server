@@ -1,0 +1,28 @@
+#!/bin/bash
+# railway-notice TITLE BODY
+# Writes a page that explains why FreeScout isn't running and serves it on $PORT with PHP's
+# built-in server as an unprivileged user, which replaces this process: the deploy stays up
+# showing the page. With NOTICE_WAITING=1 (run with & as a killable placeholder while the
+# database starts and FreeScout installs) the health check gets 503 instead of 200.
+# Nothing on the volume or in the database is touched.
+set -u
+title=$1 body=$2
+footer=${NOTICE_FOOTER:-"FreeScout was not started, and the database and the volume are untouched. Check the service's Variables and deploy logs on Railway, then redeploy."}
+[ -n "${NOTICE_WAITING:-}" ] || echo "railway: $title. $body" | sed 's/<script>.*<\/script>//; s/<[^>]*>//g'
+mkdir -p /tmp/railway-notice
+if [ -n "${NOTICE_WAITING:-}" ]; then touch /tmp/railway-notice/waiting; else rm -f /tmp/railway-notice/waiting; fi
+cat >/tmp/railway-notice/index.html <<PAGE
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>FreeScout: ${title}</title>
+<body style="font:16px/1.5 system-ui,sans-serif;max-width:40em;margin:4em auto;padding:0 1em">
+<h1>${title}</h1>
+<p>${body}</p>
+<p style="color:#666">${footer}</p>
+</body>
+PAGE
+chmod 755 /tmp/railway-notice
+chmod 644 /tmp/railway-notice/index.html
+# env -i: this process needs none of the service's secrets.
+exec setpriv --reuid=65534 --regid=65534 --clear-groups env -i PATH="$PATH" \
+	php -n -d display_errors=0 -d memory_limit=32M -S "0.0.0.0:${PORT:-8080}" -t /tmp/railway-notice \
+	/usr/local/share/railway/notice.php >/dev/null 2>&1

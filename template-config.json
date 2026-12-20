@@ -1,0 +1,153 @@
+{
+  "buckets": {},
+  "services": {
+    "5192e1c5-42b4-47dd-b185-4bc2661d8f1d": {
+      "icon": "https://raw.githubusercontent.com/two-workspaces/freescout-server/main/icon.svg",
+      "name": "FreeScout",
+      "build": {
+        "dockerfilePath": "Dockerfile"
+      },
+      "source": {
+        "repo": "https://github.com/two-workspaces/freescout-server",
+        "rootDirectory": null
+      },
+      "deploy": {
+        "startCommand": null,
+        "healthcheckPath": "/healthz",
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10
+      },
+      "volumeMounts": {
+        "653167b1-66f6-4eb1-a163-492c70072af0": {
+          "mountPath": "/data"
+        }
+      },
+      "networking": {
+        "serviceDomains": {
+          "<hasDomain>:8080": {
+            "port": 8080
+          }
+        },
+        "tcpProxies": {}
+      },
+      "variables": {
+        "PORT": {
+          "defaultValue": "8080",
+          "description": "Port Apache listens on; leave it at 8080.",
+          "isOptional": false
+        },
+        "APP_URL": {
+          "defaultValue": "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+          "description": "Public HTTPS address, without a trailing slash. Change it when you add a custom domain.",
+          "isOptional": false
+        },
+        "APP_KEY": {
+          "defaultValue": "base64:${{secret(42, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}A=",
+          "description": "Generated key that encrypts the mailboxes' passwords. Keep a copy and never change it.",
+          "isOptional": false
+        },
+        "ADMIN_EMAIL": {
+          "defaultValue": "admin@example.com",
+          "description": "You sign in with this address. Set your own before the first deploy, or change it in FreeScout later.",
+          "isOptional": false
+        },
+        "ADMIN_PASSWORD": {
+          "defaultValue": "${{secret(24, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Password of the administrator. Change it here later to reset a forgotten one.",
+          "isOptional": false
+        },
+        "DB_HOST": {
+          "defaultValue": "${{MariaDB.RAILWAY_PRIVATE_DOMAIN}}",
+          "description": "MariaDB host on the private network; leave as is.",
+          "isOptional": false
+        },
+        "DB_PORT": {
+          "defaultValue": "3306",
+          "description": "MariaDB port; leave as is.",
+          "isOptional": false
+        },
+        "DB_DATABASE": {
+          "defaultValue": "${{MariaDB.MARIADB_DATABASE}}",
+          "description": "Database name, wired to the bundled MariaDB; leave as is.",
+          "isOptional": false
+        },
+        "DB_USERNAME": {
+          "defaultValue": "${{MariaDB.MARIADB_USER}}",
+          "description": "Database user, wired to the bundled MariaDB; leave as is.",
+          "isOptional": false
+        },
+        "DB_PASSWORD": {
+          "defaultValue": "${{MariaDB.MARIADB_PASSWORD}}",
+          "description": "Database password, wired to the bundled MariaDB; leave as is.",
+          "isOptional": false
+        },
+        "RAILWAY_HEALTHCHECK_TIMEOUT_SEC": {
+          "defaultValue": "600",
+          "description": "Time for the first boot to install the database.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "30",
+          "description": "Time for a mail fetch or a queued job to finish before a redeploy stops it.",
+          "isOptional": false
+        }
+      }
+    },
+    "97207826-31ec-46d9-9228-5eb6c33172f8": {
+      "icon": "https://raw.githubusercontent.com/docker-library/docs/master/mariadb/logo.png",
+      "name": "MariaDB",
+      "build": {},
+      "source": {
+        "image": "mariadb:11.4.14"
+      },
+      "deploy": {
+        "startCommand": "/bin/sh -c 'd=/var/lib/mysql; if [ -e $d/.initializing ] && [ ! -e $d/data/.init-done ]; then echo \"clearing a first start that was cut short\"; rm -rf $d/data; fi; if [ ! -d $d/data/mysql ]; then touch $d/.initializing; echo \"touch $d/data/.init-done\" >/docker-entrypoint-initdb.d/zz-done.sh; fi; m=$(cat /sys/fs/cgroup/memory.max 2>/dev/null); case \"$m\" in \"\"|max) m=8000000000;; esac; bp=$((m / 1048576 / 8)); [ $bp -gt 128 ] && bp=128; [ $bp -lt 48 ] && bp=48; exec docker-entrypoint.sh mariadbd --datadir=$d/data --performance-schema=OFF --skip-name-resolve --innodb-buffer-pool-size=${bp}M --innodb-log-buffer-size=8M --max-connections=80 --key-buffer-size=8M --table-open-cache=400 --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci'",
+        "healthcheckPath": null,
+        "restartPolicyType": "ON_FAILURE",
+        "restartPolicyMaxRetries": 10,
+        "requiredMountPath": "/var/lib/mysql"
+      },
+      "volumeMounts": {
+        "380f15d2-82e8-41f8-9a95-0628b2ccb581": {
+          "mountPath": "/var/lib/mysql"
+        }
+      },
+      "networking": {
+        "serviceDomains": {},
+        "tcpProxies": {}
+      },
+      "variables": {
+        "MARIADB_DATABASE": {
+          "defaultValue": "freescout",
+          "description": "Database name.",
+          "isOptional": false
+        },
+        "MARIADB_USER": {
+          "defaultValue": "freescout",
+          "description": "Database user for FreeScout.",
+          "isOptional": false
+        },
+        "MARIADB_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database password, set when the volume is empty.",
+          "isOptional": false
+        },
+        "MARIADB_ROOT_PASSWORD": {
+          "defaultValue": "${{secret(32, \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\")}}",
+          "description": "Generated database administrator password.",
+          "isOptional": false
+        },
+        "MALLOC_ARENA_MAX": {
+          "defaultValue": "2",
+          "description": "Fewer allocator arenas keep MariaDB's memory low.",
+          "isOptional": false
+        },
+        "RAILWAY_DEPLOYMENT_DRAINING_SECONDS": {
+          "defaultValue": "60",
+          "description": "Time for MariaDB to shut down cleanly on redeploy.",
+          "isOptional": false
+        }
+      }
+    }
+  }
+}

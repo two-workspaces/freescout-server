@@ -1,0 +1,7 @@
+{
+  "name": "FreeScout",
+  "short_name": "FreeScout Server",
+  "description": "Help desk and shared inbox, a Help Scout alternative, with MariaDB",
+  "category": "Other",
+  "image": "https://raw.githubusercontent.com/two-workspaces/freescout-server/main/icon.svg"
+}

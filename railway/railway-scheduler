@@ -1,0 +1,14 @@
+#!/bin/bash
+# What upstream asks cron to do: `php artisan schedule:run` at the start of every minute, as
+# the web server's user. Each run goes in the background, as under cron, because a run waits
+# for the commands it starts (the queue worker lives up to an hour, mail fetching up to
+# 30 minutes) and FreeScout itself keeps them from overlapping. Only lines worth reading
+# reach the deploy logs.
+cd /var/www/html || exit 1
+while true; do
+	sleep $((60 - $(date +%s) % 60))
+	setpriv --reuid=www-data --regid=www-data --init-groups env HOME=/var/www \
+		php artisan schedule:run 2>&1 \
+		| grep --line-buffered -v -e 'No scheduled commands' -e '^Running scheduled command' -e '^[[:space:]]*$' \
+		| sed -u 's/^/scheduler: /' &
+done
