@@ -35,6 +35,11 @@ trap 'stop_placeholder; log "stopped"; exit 0' TERM INT
 app=/var/www/html
 data=/data
 
+# Railway's image unpacking can bring back files that a later layer deleted: the php:apache
+# image disables mpm_event that way, and Apache would then refuse to start ("More than one
+# MPM loaded"). mod_php needs prefork.
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+
 case "${PORT:-}" in
 '' | *[!0-9]*) export PORT=8080 ;;
 esac

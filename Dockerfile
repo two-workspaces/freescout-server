@@ -10,7 +10,7 @@ FROM php:8.4.29-apache-trixie
 ARG FREESCOUT_VERSION=1.8.256
 
 # ps: FreeScout's scheduler looks for its own queue worker with it. tini reaps the processes
-# the scheduler leaves behind.
+# the scheduler leaves behind (-s: on Railway it isn't PID 1).
 RUN set -eux; \
 	apt-get update; \
 	apt-get install -y --no-install-recommends procps tini \
@@ -65,5 +65,5 @@ ENV FREESCOUT_VERSION=${FREESCOUT_VERSION} \
     APP_ENV=production \
     APP_DISABLE_UPDATING=true \
     SESSION_SECURE_COOKIE=true
-ENTRYPOINT ["tini", "--", "/usr/local/bin/entrypoint.sh"]
+ENTRYPOINT ["tini", "-s", "--", "/usr/local/bin/entrypoint.sh"]
 CMD []
