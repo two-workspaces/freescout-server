@@ -220,7 +220,6 @@ sed -i "s/<VirtualHost \*:[0-9]*>/<VirtualHost *:$PORT>/" /etc/apache2/sites-ava
 # The password is in the database now; nothing that runs from here on needs it.
 unset ADMIN_PASSWORD
 
-ls -la /var/www/html /data /data/Modules | sed "s/^/DEBUG /"; setpriv --reuid=www-data --regid=www-data --init-groups php -r 'var_dump(file_exists("/var/www/html/Modules/"), is_writable("/var/www/html/.env"), is_writable("/data/.env"));' | sed "s/^/DEBUG /"
 stop_placeholder
 railway-scheduler &
 log "FreeScout $FREESCOUT_VERSION is up at $APP_URL with up to $workers Apache workers"

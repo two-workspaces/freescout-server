@@ -38,6 +38,10 @@ RUN set -eux; \
 	mv storage /usr/local/share/freescout/storage; \
 	mv Modules /usr/local/share/freescout/Modules; \
 	mv public/modules /usr/local/share/freescout/public-modules; \
+	# The php image leaves this folder world-writable with the sticky bit, and the kernel then
+	# won't let the web server's user follow root's links in it to the volume.
+	chown root:root /var/www/html; \
+	chmod 0755 /var/www/html; \
 	ln -s /data/storage storage; \
 	ln -s /data/Modules Modules; \
 	ln -s /data/public-modules public/modules; \
