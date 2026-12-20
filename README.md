@@ -10,7 +10,7 @@
 
 **Connect a mailbox.** **Manage > Mailboxes > New Mailbox**, then **Connection Settings**. Under **Fetching Emails**, enter your mail server's IMAP details (for example `imap.gmail.com`, port 993, SSL, with an app password). FreeScout checks it every minute and turns new mail into conversations. Fetching works on every Railway plan.
 
-**Sending replies needs SMTP, and Railway opens outbound SMTP on the Pro plan and above only.** On Pro, enter your provider's SMTP server under **Sending Emails** in the same mailbox (and under **Manage > Settings > Mail Settings** for FreeScout's own notifications). On Free, Trial and Hobby, FreeScout still collects and organizes your mail, but replies, agent notifications and invitations are not delivered: [Railway's email notes](https://docs.railway.com/networking/outbound-networking#email-delivery).
+**Sending replies needs SMTP, and Railway opens outbound SMTP on the Pro plan and above only.** On Pro, choose **SMTP** under **Sending Emails** in the same mailbox and enter your provider's server (and do the same under **Manage > Settings > Mail Settings** for FreeScout's own notifications). The other two methods, PHP mail() and Sendmail, have no mail server behind them in this container. On Free, Trial and Hobby, FreeScout still collects and organizes your mail, but replies, agent notifications and invitations are not delivered: [Railway's email notes](https://docs.railway.com/networking/outbound-networking#email-delivery).
 
 **Your team.** **Manage > Users > New User**. Without email, untick **Send an invite email** and set the person's password yourself. Nobody can sign up on their own.
 
@@ -42,9 +42,11 @@
 - **A clear page instead of a crash loop:** if a variable is malformed, MariaDB refuses the credentials, the volume is missing or the service has too little memory, the domain shows a page that says what to fix.
 - **Custom domain:** add it to the FreeScout service and set `APP_URL` to `https://your-domain`. FreeScout answers only for the host in `APP_URL`.
 - **Modules:** **Manage > Modules** installs official and community modules; they are kept on the volume. Modules are PHP code that runs with the site's rights, so install only ones you trust.
+- **Private addresses are refused.** FreeScout won't connect a mailbox to a private or internal address (protection against server-side request forgery). To fetch from or send through a mail server in the same Railway project, add `APP_REMOTE_HOST_WHITE_LIST` with its private ranges, for example `10.0.0.0/8,fd00::/8`.
+- **Attachment links** carry a long secret token, so that links in emails work: whoever has a link can download that one file without signing in. Without the token the file is refused.
 - **Uploads:** attachments up to 32 MB by default; set `PHP_UPLOAD_LIMIT` (megabytes) to change it.
 - **Time zone and language:** choose them in **Manage > Settings**. A service variable `APP_TIMEZONE` or `APP_LOCALE` overrides that page.
-- **Memory:** FreeScout uses about MEMORY_FILL in a 0.5 GB container and MariaDB about MEMORY_FILL. Apache's worker count follows the service's memory limit.
+- **Memory:** FreeScout fits the 0.5 GB of the smallest plan with room to spare: about 0.1 GB at rest and 0.15 GB with eight people working while a 15 MB email is sent and fetched. MariaDB uses about 0.1 GB. Apache's worker count follows the service's memory limit, so a larger limit serves more people at once.
 - **Upgrades:** the template pins a FreeScout release, and FreeScout's built-in updater is off: new releases are tested and pushed to the template's repository, and Railway offers them to your deploys as an update. Migrations run on the next boot.
 
 ## Why Deploy FreeScout on Railway?
