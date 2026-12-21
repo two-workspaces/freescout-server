@@ -4,5 +4,6 @@
   "description": "Help desk and shared inbox, a Help Scout alternative, with MariaDB",
   "category": "Other",
   "image": "https://raw.githubusercontent.com/two-workspaces/freescout-server/main/icon.svg",
-  "id": "90c928c2-aeca-4b70-866a-16bddbe551a5"
+  "id": "90c928c2-aeca-4b70-866a-16bddbe551a5",
+  "published": true
 }
