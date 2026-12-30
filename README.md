@@ -2,7 +2,7 @@
 
 [![Deploy on Railway](https://railway.com/button.svg)](https://railway.com/deploy/freescout-server?referralCode=sLjDXb&utm_medium=integration&utm_source=button&utm_campaign=freescout-server)
 
-[FreeScout](https://github.com/freescout-help-desk/freescout) is a free, open-source help desk and shared inbox, a self-hosted alternative to Help Scout and Zendesk. Your team answers customer email together from one place: every message becomes a conversation that can be assigned, noted, tagged and followed, with saved replies and customer history. This template builds FreeScout 1.8.256 from its release with MariaDB, creates your administrator account so nobody else can claim the site, and runs the scheduler that fetches mail and sends replies.
+[FreeScout](https://github.com/freescout-help-desk/freescout) is a free, open-source help desk and shared inbox, a self-hosted alternative to Help Scout and Zendesk. Your team answers customer email together from one place: every message becomes a conversation that can be assigned, noted, tagged and followed, with saved replies and customer history. This template builds FreeScout 1.8.257 from its release with MariaDB, creates your administrator account so nobody else can claim the site, and runs the scheduler that fetches mail and sends replies.
 
 ## About Hosting FreeScout
 
@@ -57,4 +57,4 @@ By deploying FreeScout on Railway, you are one step closer to supporting a compl
 
 ---
 
-This is an independent community template, not affiliated with or endorsed by the FreeScout project. FreeScout is licensed under the AGPL-3.0 and is used here unmodified; the template's own files are MIT licensed, and its icon is its own.
+This is an independent community template, not affiliated with or endorsed by the FreeScout project. FreeScout is licensed under the AGPL-3.0 and is used here with one database fix taken from upstream ahead of its next release; the template's own files are MIT licensed, and its icon is its own.

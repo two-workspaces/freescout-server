@@ -7,7 +7,7 @@
 FROM php:8.4.29-apache-trixie
 
 # upgrade: github freescout-help-desk/freescout
-ARG FREESCOUT_VERSION=1.8.256
+ARG FREESCOUT_VERSION=1.8.257
 
 # ps: FreeScout's scheduler looks for its own queue worker with it. tini reaps the processes
 # the scheduler leaves behind (-s: on Railway it isn't PID 1).
@@ -30,6 +30,13 @@ RUN set -eux; \
 		| tar -xz --strip-components=1; \
 	grep -q "'version' => '${FREESCOUT_VERSION}'" config/app.php; \
 	test -f vendor/autoload.php; \
+	# 1.8.257's new migration can't be run again after it was cut short (a redeploy at the wrong
+	# moment), and the site would stay down. This is upstream's fix for it (#6043), which is not
+	# in a release yet; the next version has it, and the check below then asks to drop this.
+	m=database/migrations/2026_12_24_010101_add_index_to_notifications_conversation_id.php; \
+	if grep -q indexExists "$m"; then echo "the release has this fix now: remove the patch"; exit 1; fi; \
+	curl -fsSL "https://raw.githubusercontent.com/freescout-help-desk/freescout/20da4a3e2d9866e676feb3ddebd1bb21cd4800ee/$m" -o "$m"; \
+	echo "c894d35207b78ca5e1d8859999e90c94af2da7912b6fdda50d0225bc0686d87d  $m" | sha256sum -c -; \
 	rm -rf tests .github .editorconfig .env.travis .gitattributes .gitignore .htaccess phpcs.xml phpunit.xml; \
 	# The web installer and the maintenance page are never needed: the entrypoint installs, and
 	# Railway's logs and variables replace the page.
